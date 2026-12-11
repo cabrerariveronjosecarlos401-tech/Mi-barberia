@@ -1,0 +1,539 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barbería José Carlos Cabrera Riverón - Citas</title>
+  <style>
+    :root {
+      --bg: #111317;
+      --card: #1a1d24;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #e0a938;
+      --accent-hover: #c99326;
+      --border: #2c313c;
+      --busy-bg: #231b1e;
+      --busy-text: #8c5a60;
+      --busy-border: #3d2529;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      margin-bottom: 4px;
+    }
+
+    .barber-name {
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .address {
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    p.subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Lista de servicios con casillas */
+    .services-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .service-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .service-item:hover {
+      border-color: var(--accent);
+    }
+
+    .service-item.checked {
+      border-color: var(--accent);
+      background-color: rgba(224, 169, 56, 0.08);
+    }
+
+    .service-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+
+    .service-left input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .service-price {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .total-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+
+    .total-amount {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 1.02rem;
+    }
+
+    .period-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 10px;
+      margin-bottom: 6px;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .slot-btn {
+      padding: 10px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .slot-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .slot-btn.selected {
+      background-color: var(--accent);
+      color: #111317;
+      border-color: var(--accent);
+    }
+
+    .slot-btn:disabled {
+      background-color: var(--busy-bg);
+      color: var(--busy-text);
+      border-color: var(--busy-border);
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .slot-btn:disabled span {
+      display: block;
+      font-size: 0.7rem;
+      text-decoration: none;
+      margin-top: 2px;
+    }
+
+    .error-msg {
+      color: #f87171;
+      font-size: 0.82rem;
+      margin-top: 6px;
+      display: none;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 9px;
+      background-color: var(--accent);
+      color: #111317;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background-color 0.2s ease;
+    }
+
+    button[type="submit"]:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .note {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Barbería José Carlos Cabrera Riverón</h1>
+    <p class="barber-name">Agenda tu Cita</p>
+    <p class="address">📍 Niquero, Calle 11 #51 (La Casa)</p>
+    <p class="subtitle">Marca uno o varios servicios, elige fecha y turno para confirmar por WhatsApp.</p>
+
+    <form id="bookingForm">
+      <div class="field">
+        <label class="field-label" for="nombre">Nombre completo</label>
+        <input type="text" id="nombre" name="nombre" placeholder="Ej. Carlos Mendoza" required />
+      </div>
+
+      <div class="field">
+        <label class="field-label">Servicios (puedes marcar varios)</label>
+        <div id="servicesList" class="services-list">
+          <label class="service-item">
+            <span class="service-left">
+              <input type="checkbox" value="Corte normal" data-precio="250" />
+              Corte normal
+            </span>
+            <span class="service-price">250 CUP</span>
+          </label>
+
+          <label class="service-item">
+            <span class="service-left">
+              <input type="checkbox" value="Corte con estilo" data-precio="500" />
+              Corte con estilo
+            </span>
+            <span class="service-price">500 CUP</span>
+          </label>
+
+          <label class="service-item">
+            <span class="service-left">
+              <input type="checkbox" value="Barba" data-precio="200" />
+              Barba
+            </span>
+            <span class="service-price">200 CUP</span>
+          </label>
+
+          <label class="service-item">
+            <span class="service-left">
+              <input type="checkbox" value="Cejas" data-precio="50" />
+              Cejas
+            </span>
+            <span class="service-price">50 CUP</span>
+          </label>
+
+          <label class="service-item">
+            <span class="service-left">
+              <input type="checkbox" value="Diseño pequeño" data-precio="50" />
+              Diseño pequeño
+            </span>
+            <span class="service-price">50 CUP</span>
+          </label>
+
+          <label class="service-item">
+            <span class="service-left">
+              <input type="checkbox" value="Diseño mediano" data-precio="100" />
+              Diseño mediano
+            </span>
+            <span class="service-price">100 CUP</span>
+          </label>
+
+          <label class="service-item">
+            <span class="service-left">
+              <input type="checkbox" value="Diseño grande" data-precio="150" />
+              Diseño grande
+            </span>
+            <span class="service-price">150 CUP</span>
+          </label>
+        </div>
+
+        <div class="total-box">
+          <span>Total estimado:</span>
+          <span id="totalDisplay" class="total-amount">0 CUP</span>
+        </div>
+        <p id="servicioError" class="error-msg">Selecciona al menos un servicio.</p>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="fecha">Fecha</label>
+        <input type="date" id="fecha" name="fecha" required />
+      </div>
+
+      <div class="field">
+        <label class="field-label">Turno disponible</label>
+        <input type="hidden" id="hora" name="hora" required />
+
+        <p class="period-label">Mañana</p>
+        <div id="slotsManana" class="slots-grid"></div>
+
+        <p class="period-label">Tarde</p>
+        <div id="slotsTarde" class="slots-grid"></div>
+
+        <p id="horaError" class="error-msg">Por favor selecciona un turno disponible.</p>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="notas">Notas extra o detalles del corte/diseño (opcional)</label>
+        <textarea id="notas" name="notas" rows="2" placeholder="Ej. Fade bajo, detalle del diseño"></textarea>
+      </div>
+
+      <button type="submit">Agendar por WhatsApp</button>
+      <p class="note">Se abrirá WhatsApp (+53 51271472) con tu cita y total listos para enviar.</p>
+    </form>
+  </main>
+
+  <script>
+    // Tu número de WhatsApp en Cuba (sin + ni espacios)
+    const WHATSAPP_NUMBER = "5351271472";
+    const DIRECCION_BARBERIA = "Niquero, Calle 11 #51 (La Casa)";
+
+    // Tus turnos exactos divididos en mañana y tarde
+    const TURNOS_MANANA = [
+      "8:30 AM - 9:30 AM",
+      "9:45 AM - 10:45 AM",
+      "11:00 AM - 12:00 PM"
+    ];
+
+    const TURNOS_TARDE = [
+      "3:30 PM - 4:30 PM",
+      "4:45 PM - 5:45 PM",
+      "6:00 PM - 6:45 PM"
+    ];
+
+    // Aquí puedes anotar manualmente turnos ya ocupados por fecha (formato YYYY-MM-DD)
+    const horariosOcupadosManuales = {
+      // Ejemplo:
+      // "2026-12-11": ["8:30 AM - 9:30 AM", "3:30 PM - 4:30 PM"]
+    };
+
+    const form = document.getElementById("bookingForm");
+    const checkboxes = Array.from(document.querySelectorAll('#servicesList input[type="checkbox"]'));
+    const totalDisplay = document.getElementById("totalDisplay");
+    const servicioError = document.getElementById("servicioError");
+    const fechaInput = document.getElementById("fecha");
+    const horaInput = document.getElementById("hora");
+    const slotsManana = document.getElementById("slotsManana");
+    const slotsTarde = document.getElementById("slotsTarde");
+    const horaError = document.getElementById("horaError");
+
+    // Calcula y muestra el total en CUP según las casillas marcadas
+    function calcularTotalServicios() {
+      let total = 0;
+      const seleccionados = [];
+
+      checkboxes.forEach((box) => {
+        const item = box.closest(".service-item");
+        if (box.checked) {
+          const precio = Number(box.dataset.precio) || 0;
+          total += precio;
+          seleccionados.push(`${box.value} (${precio} CUP)`);
+          item.classList.add("checked");
+        } else {
+          item.classList.remove("checked");
+        }
+      });
+
+      totalDisplay.textContent = `${total} CUP`;
+      if (seleccionados.length > 0) {
+        servicioError.style.display = "none";
+      }
+
+      return { total, seleccionados };
+    }
+
+    checkboxes.forEach((box) => {
+      box.addEventListener("change", calcularTotalServicios);
+    });
+
+    // Establece hoy como fecha mínima y fecha seleccionada por defecto
+    const hoy = new Date().toISOString().split("T")[0];
+    fechaInput.min = hoy;
+    fechaInput.value = hoy;
+
+    function obtenerReservasLocales() {
+      try {
+        return JSON.parse(localStorage.getItem("citasBarberiaNiquero")) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function guardarReservaLocal(fecha, turno) {
+      const locales = obtenerReservasLocales();
+      if (!locales[fecha]) locales[fecha] = [];
+      if (!locales[fecha].includes(turno)) {
+        locales[fecha].push(turno);
+        localStorage.setItem("citasBarberiaNiquero", JSON.stringify(locales));
+      }
+    }
+
+    function crearBotonTurno(turno, ocupadosTotales) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "slot-btn";
+
+      if (ocupadosTotales.has(turno)) {
+        btn.disabled = true;
+        btn.innerHTML = `${turno}<span>Ocupado</span>`;
+      } else {
+        btn.textContent = turno;
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".slot-btn").forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          horaInput.value = turno;
+          horaError.style.display = "none";
+        });
+      }
+
+      return btn;
+    }
+
+    function renderizarHorarios(fechaSeleccionada) {
+      slotsManana.innerHTML = "";
+      slotsTarde.innerHTML = "";
+      horaInput.value = "";
+      horaError.style.display = "none";
+
+      const locales = obtenerReservasLocales();
+      const ocupadosManual = horariosOcupadosManuales[fechaSeleccionada] || [];
+      const ocupadosLocal = locales[fechaSeleccionada] || [];
+      const ocupadosTotales = new Set([...ocupadosManual, ...ocupadosLocal]);
+
+      TURNOS_MANANA.forEach((turno) => {
+        slotsManana.appendChild(crearBotonTurno(turno, ocupadosTotales));
+      });
+
+      TURNOS_TARDE.forEach((turno) => {
+        slotsTarde.appendChild(crearBotonTurno(turno, ocupadosTotales));
+      });
+    }
+
+    fechaInput.addEventListener("change", () => {
+      renderizarHorarios(fechaInput.value);
+    });
+
+    renderizarHorarios(fechaInput.value);
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const nombre = document.getElementById("nombre").value.trim();
+      const { total, seleccionados } = calcularTotalServicios();
+      const fecha = fechaInput.value;
+      const turno = horaInput.value;
+      const notas = document.getElementById("notas").value.trim() || "Ninguna";
+
+      let valido = true;
+
+      if (seleccionados.length === 0) {
+        servicioError.style.display = "block";
+        valido = false;
+      }
+
+      if (!turno) {
+        horaError.style.display = "block";
+        valido = false;
+      }
+
+      if (!valido) return;
+
+      guardarReservaLocal(fecha, turno);
+      renderizarHorarios(fecha);
+
+      const mensaje = [
+        "Hola, quiero agendar una cita en la barbería:",
+        `• *Nombre:* ${nombre}`,
+        `• *Servicios:* ${seleccionados.join(", ")}`,
+        `• *Total estimado:* ${total} CUP`,
+        `• *Fecha:* ${fecha}`,
+        `• *Turno:* ${turno}`,
+        `• *Dirección:* ${DIRECCION_BARBERIA}`,
+        `• *Notas:* ${notas}`
+      ].join("\n");
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensaje)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+  </script>
+</body>
+</html>
+
